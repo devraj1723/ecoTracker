@@ -1,0 +1,847 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+
+/* --- Root Variables & Theme Palettes --- */
+:root {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: dark;
+  color: #f8fafc;
+  background-color: #030712;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Global Transitions */
+  --transition-speed: 0.4s;
+  --transition-ease: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Glassmorphism Constants */
+  --glass-bg: rgba(15, 23, 42, 0.45);
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  --glass-highlight: rgba(255, 255, 255, 0.03);
+
+  /* Default AQI Theme (Good - Emerald Green) */
+  --aqi-color: #10b981;
+  --aqi-color-rgb: 16, 185, 129;
+  --aqi-bg-gradient: radial-gradient(circle at 50% -20%, rgba(16, 185, 129, 0.15) 0%, rgba(3, 7, 18, 0) 60%);
+  --aqi-glow: 0 0 30px rgba(16, 185, 129, 0.25);
+  --aqi-badge-bg: rgba(16, 185, 129, 0.15);
+  --aqi-text-color: #34d399;
+}
+
+/* --- AQI Theme Variations --- */
+
+/* AQI 1: Good (Emerald Green) */
+#root.aqi-1 {
+  --aqi-color: #10b981;
+  --aqi-color-rgb: 16, 185, 129;
+  --aqi-bg-gradient: radial-gradient(circle at 50% -20%, rgba(16, 185, 129, 0.15) 0%, rgba(3, 7, 18, 0) 65%);
+  --aqi-glow: 0 0 30px rgba(16, 185, 129, 0.25);
+  --aqi-badge-bg: rgba(16, 185, 129, 0.12);
+  --aqi-text-color: #34d399;
+}
+
+/* AQI 2: Moderate (Yellow / Amber) */
+#root.aqi-2 {
+  --aqi-color: #f59e0b;
+  --aqi-color-rgb: 245, 158, 11;
+  --aqi-bg-gradient: radial-gradient(circle at 50% -20%, rgba(245, 158, 11, 0.12) 0%, rgba(3, 7, 18, 0) 65%);
+  --aqi-glow: 0 0 30px rgba(245, 158, 11, 0.2);
+  --aqi-badge-bg: rgba(245, 158, 11, 0.1);
+  --aqi-text-color: #fbbf24;
+}
+
+/* AQI 3: Unhealthy for Sensitive Groups (Orange) */
+#root.aqi-3 {
+  --aqi-color: #f97316;
+  --aqi-color-rgb: 249, 115, 22;
+  --aqi-bg-gradient: radial-gradient(circle at 50% -20%, rgba(249, 115, 22, 0.15) 0%, rgba(3, 7, 18, 0) 65%);
+  --aqi-glow: 0 0 35px rgba(249, 115, 22, 0.22);
+  --aqi-badge-bg: rgba(249, 115, 22, 0.12);
+  --aqi-text-color: #ff9d5c;
+}
+
+/* AQI 4: Unhealthy (Red) */
+#root.aqi-4 {
+  --aqi-color: #ef4444;
+  --aqi-color-rgb: 239, 68, 68;
+  --aqi-bg-gradient: radial-gradient(circle at 50% -20%, rgba(239, 68, 68, 0.16) 0%, rgba(3, 7, 18, 0) 65%);
+  --aqi-glow: 0 0 40px rgba(239, 68, 68, 0.25);
+  --aqi-badge-bg: rgba(239, 68, 68, 0.12);
+  --aqi-text-color: #fca5a5;
+}
+
+/* AQI 5: Very Unhealthy (Purple) */
+#root.aqi-5 {
+  --aqi-color: #8b5cf6;
+  --aqi-color-rgb: 139, 92, 246;
+  --aqi-bg-gradient: radial-gradient(circle at 50% -20%, rgba(139, 92, 246, 0.18) 0%, rgba(3, 7, 18, 0) 65%);
+  --aqi-glow: 0 0 40px rgba(139, 92, 246, 0.28);
+  --aqi-badge-bg: rgba(139, 92, 246, 0.14);
+  --aqi-text-color: #c084fc;
+}
+
+/* AQI 6: Hazardous (Deep Maroon/Violet) */
+#root.aqi-6 {
+  --aqi-color: #ec4899;
+  --aqi-color-rgb: 236, 72, 153;
+  --aqi-bg-gradient: radial-gradient(circle at 50% -20%, rgba(236, 72, 153, 0.2) 0%, rgba(3, 7, 18, 0) 65%);
+  --aqi-glow: 0 0 45px rgba(236, 72, 153, 0.3);
+  --aqi-badge-bg: rgba(236, 72, 153, 0.15);
+  --aqi-text-color: #fbcfe8;
+}
+
+/* --- Global Reset & Shell --- */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #030712;
+  background-image: radial-gradient(circle at top right, rgba(17, 24, 39, 0.95), #030712);
+  overflow-x: hidden;
+}
+
+/* Fullscreen glow background wrapper */
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--aqi-bg-gradient);
+  transition: background var(--transition-speed) var(--transition-ease);
+  position: relative;
+}
+
+/* Animated fluid floating spheres for high-fidelity look */
+.ambient-bg-sphere {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.12;
+  transition: background-color var(--transition-speed) var(--transition-ease);
+}
+
+.ambient-sphere-1 {
+  width: 500px;
+  height: 500px;
+  top: -150px;
+  left: 10%;
+  background-color: var(--aqi-color);
+}
+
+.ambient-sphere-2 {
+  width: 400px;
+  height: 400px;
+  bottom: 10%;
+  right: -50px;
+  background-color: rgba(30, 41, 59, 0.7);
+}
+
+/* --- Typography Utilities --- */
+.font-display {
+  font-family: 'Outfit', 'Inter', sans-serif;
+}
+
+/* --- Main Layout Grid --- */
+.app-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+  width: 100%;
+  z-index: 1;
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Header UI */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.app-branding {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo-icon {
+  color: var(--aqi-color);
+  width: 2.5rem;
+  height: 2.5rem;
+  transition: color var(--transition-speed) var(--transition-ease), transform 0.3s ease;
+}
+
+.app-branding:hover .logo-icon {
+  transform: rotate(15deg) scale(1.05);
+}
+
+.app-title {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  background: linear-gradient(135deg, #ffffff 30%, var(--aqi-text-color) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  transition: background var(--transition-speed) var(--transition-ease);
+}
+
+/* Glassmorphism Panel styles */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  border-radius: 1.5rem;
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color var(--transition-speed) var(--transition-ease),
+              box-shadow var(--transition-speed) var(--transition-ease),
+              transform 0.3s ease;
+}
+
+.glass-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--glass-highlight), rgba(255,255,255,0.05) 50%, transparent);
+  pointer-events: none;
+}
+
+.glass-card:hover {
+  border-color: rgba(var(--aqi-color-rgb), 0.18);
+  box-shadow: var(--glass-shadow), 0 0 20px rgba(var(--aqi-color-rgb), 0.05);
+}
+
+/* Search bar styling */
+.search-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.search-box-wrapper {
+  position: relative;
+  display: flex;
+  width: 100%;
+}
+
+.search-input {
+  width: 100%;
+  padding: 1.1rem 1.5rem 1.1rem 3.2rem;
+  font-size: 1.05rem;
+  border-radius: 1.25rem;
+  border: 1px solid var(--glass-border);
+  background: rgba(15, 23, 42, 0.6);
+  color: #ffffff;
+  outline: none;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s var(--transition-ease);
+}
+
+.search-input:focus {
+  border-color: var(--aqi-color);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2), 0 0 15px rgba(var(--aqi-color-rgb), 0.2);
+  background: rgba(15, 23, 42, 0.8);
+}
+
+.search-icon-inside {
+  position: absolute;
+  left: 1.2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  width: 1.25rem;
+  height: 1.25rem;
+  pointer-events: none;
+  transition: color 0.3s;
+}
+
+.search-input:focus + .search-icon-inside {
+  color: var(--aqi-color);
+}
+
+.search-btn {
+  position: absolute;
+  right: 0.6rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--aqi-color);
+  color: #030712;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all 0.2s ease;
+}
+
+.search-btn:hover {
+  transform: translateY(-50%) scale(1.03);
+  box-shadow: 0 4px 12px rgba(var(--aqi-color-rgb), 0.3);
+  filter: brightness(1.1);
+}
+
+.search-btn:active {
+  transform: translateY(-50%) scale(0.98);
+}
+
+/* Quick search suggestions */
+.suggestion-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.suggestion-label {
+  font-size: 0.85rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.tag-btn {
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  color: #94a3b8;
+  padding: 0.35rem 0.8rem;
+  border-radius: 0.75rem;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s var(--transition-ease);
+}
+
+.tag-btn:hover {
+  background: var(--aqi-badge-bg);
+  border-color: rgba(var(--aqi-color-rgb), 0.3);
+  color: var(--aqi-text-color);
+  transform: translateY(-1px);
+}
+
+/* --- Dashboards & Cards --- */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+}
+
+@media (min-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: 5fr 7fr;
+  }
+}
+
+/* Current Weather Card specifics */
+.weather-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.weather-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+}
+
+.location-name {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.location-country {
+  font-size: 0.95rem;
+  color: #64748b;
+  font-weight: 500;
+  margin-top: 0.1rem;
+}
+
+.weather-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 0.4rem 0.8rem;
+  border-radius: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+}
+
+.weather-badge.live {
+  border-color: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.06);
+}
+
+.weather-badge.mock {
+  border-color: rgba(245, 158, 11, 0.2);
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.06);
+}
+
+.main-temp-section {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  margin: 1rem 0 2rem 0;
+}
+
+.temp-num-container {
+  display: flex;
+  align-items: flex-start;
+}
+
+.temp-large {
+  font-size: 5rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-family: 'Outfit', sans-serif;
+  color: #ffffff;
+}
+
+.temp-degree-symbol {
+  font-size: 2.25rem;
+  font-weight: 600;
+  color: var(--aqi-text-color);
+  margin-top: 0.5rem;
+}
+
+.condition-display {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.weather-icon-img {
+  width: 4rem;
+  height: 4rem;
+  filter: drop-shadow(0 4px 12px rgba(255, 255, 255, 0.1));
+}
+
+.condition-text {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* Secondary Weather Stats Grid */
+.stats-subgrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 1.5rem;
+  margin-top: 1rem;
+}
+
+.stat-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: rgba(30, 41, 59, 0.25);
+  border-radius: 1rem;
+  padding: 0.9rem 1.1rem;
+}
+
+.stat-icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: #64748b;
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+/* AQI Panel Specifics */
+.aqi-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.aqi-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.aqi-card-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.aqi-card-title-icon {
+  color: var(--aqi-color);
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Slider Gauge Bar */
+.aqi-gauge-container {
+  background: rgba(30, 41, 59, 0.4);
+  padding: 1.5rem;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.gauge-slider-track {
+  height: 0.65rem;
+  border-radius: 1rem;
+  background: linear-gradient(to right, 
+    #10b981 0%, /* Good */
+    #f59e0b 20%, /* Moderate */
+    #f97316 40%, /* Unhealthy Sensitive */
+    #ef4444 60%, /* Unhealthy */
+    #8b5cf6 80%, /* Very Unhealthy */
+    #ec4899 100% /* Hazardous */
+  );
+  position: relative;
+  margin: 1.5rem 0.5rem 0.75rem 0.5rem;
+}
+
+.gauge-slider-pin {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid var(--aqi-color);
+  box-shadow: 0 0 15px var(--aqi-color);
+  transition: left 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color var(--transition-speed),
+              box-shadow var(--transition-speed);
+}
+
+.gauge-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: #475569;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 0 0.2rem;
+}
+
+/* AQI Display Value details */
+.aqi-display-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.aqi-score-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.aqi-score-num {
+  font-size: 3.5rem;
+  font-weight: 800;
+  line-height: 1;
+  font-family: 'Outfit', sans-serif;
+  color: #ffffff;
+  display: flex;
+  align-items: flex-end;
+}
+
+.aqi-score-total {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #475569;
+  margin-left: 0.2rem;
+  margin-bottom: 0.4rem;
+}
+
+.aqi-score-desc {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: #64748b;
+  margin-top: 0.35rem;
+}
+
+.aqi-status-badge {
+  background: var(--aqi-badge-bg);
+  border: 1px solid rgba(var(--aqi-color-rgb), 0.2);
+  color: var(--aqi-text-color);
+  padding: 0.75rem 1.5rem;
+  border-radius: 1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 4px 20px rgba(var(--aqi-color-rgb), 0.05);
+  transition: all var(--transition-speed) var(--transition-ease);
+}
+
+/* Pollutants Breakdown Grid */
+.pollutants-title {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 0.75rem;
+}
+
+.pollutants-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+@media (max-width: 480px) {
+  .pollutants-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.pollutant-card {
+  background: rgba(30, 41, 59, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  border-radius: 1rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+}
+
+.pollutant-card:hover {
+  background: rgba(30, 41, 59, 0.4);
+  border-color: rgba(255, 255, 255, 0.06);
+  transform: translateY(-2px);
+}
+
+.pollutant-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pollutant-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.pollutant-status-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+
+.pollutant-status-dot.good { background-color: #10b981; }
+.pollutant-status-dot.moderate { background-color: #f59e0b; }
+.pollutant-status-dot.poor { background-color: #ef4444; }
+
+.pollutant-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  font-family: 'Outfit', sans-serif;
+}
+
+.pollutant-unit {
+  font-size: 0.7rem;
+  color: #475569;
+  font-weight: 600;
+}
+
+/* --- Health Advice & Alerts --- */
+.advice-banner {
+  border-left: 4px solid var(--aqi-color);
+  background: linear-gradient(90deg, rgba(var(--aqi-color-rgb), 0.06) 0%, rgba(15, 23, 42, 0.2) 100%);
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+}
+
+.advice-icon-box {
+  background: var(--aqi-badge-bg);
+  color: var(--aqi-color);
+  padding: 0.6rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all var(--transition-speed) var(--transition-ease);
+}
+
+.advice-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.advice-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.advice-desc {
+  font-size: 0.9rem;
+  color: #94a3b8;
+  line-height: 1.5;
+}
+
+/* Loading Panel */
+.loading-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  gap: 1.5rem;
+}
+
+.spinner {
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 4px solid rgba(var(--aqi-color-rgb), 0.15);
+  border-top-color: var(--aqi-color);
+  border-radius: 50%;
+  animation: spin 1s infinite linear;
+}
+
+.loading-text {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+/* Error banner */
+.error-card {
+  border-left: 4px solid #ef4444;
+  background: rgba(239, 68, 68, 0.05);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  color: #fca5a5;
+  font-weight: 500;
+}
+
+.error-icon {
+  color: #ef4444;
+  flex-shrink: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* Warnings (such as api credentials failed backup mock notification) */
+.warning-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(245, 158, 11, 0.05);
+  border: 1px solid rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+  padding: 0.6rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.warning-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* Footer styling */
+.app-footer {
+  margin-top: auto;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: #475569;
+  border-top: 1px solid rgba(255, 255, 255, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.footer-link {
+  color: #64748b;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-link:hover {
+  color: var(--aqi-text-color);
+}
+
+/* Animations */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.12; transform: scale(1); }
+  50% { opacity: 0.18; transform: scale(1.05); }
+}
+
+.ambient-sphere-1 {
+  animation: pulse-glow 8s infinite ease-in-out;
+}

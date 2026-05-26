@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # Express Backend Microservice
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ecotrack-backend
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - WEATHER_API_KEY=YOUR_API_KEY_HERE # Insert your WeatherAPI.com key here for Live Mode
+    restart: always
+
+  # Vite-React Frontend Microservice
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ecotrack-frontend
+    ports:
+      - "3000:80"
+    environment:
+      - VITE_API_URL=http://localhost:5000 # Configures frontend queries to route to Express backend
+    depends_on:
+      - backend
+    restart: always
